@@ -116,12 +116,11 @@ export default function DishPage({ dish, returnLabel, onClose }: Props) {
           </div>
         </div>
         <div className="relative flex items-center overflow-hidden md:min-h-[calc(100svh-4.5rem)]">
-          <span aria-hidden="true" className="d absolute inset-x-0 bottom-0 select-none whitespace-nowrap text-center text-[23vw] leading-[.8] text-white/[.05]">{dish.category}</span>
           <div className="relative mx-auto grid w-full max-w-6xl items-center gap-4 px-4 py-6 md:grid-cols-[1.1fr_1fr] md:gap-12 md:py-10">
             <div className="relative mx-auto aspect-square w-full max-w-[min(14rem,29svh)] md:max-w-[min(36rem,calc(100svh-10rem))]">
-              {/* the dish colour glows behind the photo, whose dark edges fade into the page */}
-              <div className={`absolute inset-0 rounded-full bg-gradient-to-br opacity-80 blur-3xl ${dish.gradient}`} />
-              <Pic dish={dish} eager className="pe relative h-full w-full [mask-image:radial-gradient(circle,#000_62%,transparent_72%)]" />
+              {/* the dish colour glows behind the photo: 'lighten' lets it show through the photo's black background */}
+              <div className={`absolute inset-0 rounded-full bg-gradient-to-br opacity-60 [mask-image:radial-gradient(closest-side,#000,transparent)] scale-125 ${dish.gradient}`} />
+              <Pic dish={dish} eager className="pe relative h-full w-full mix-blend-lighten [mask-image:radial-gradient(circle,#000_62%,transparent_72%)]" />
             </div>
             <div className="text-center md:text-left">
               <p className="pi text-sm font-bold text-yellow-300">{dish.category}{dish.vegetarian && ' • Végétarien'}</p>
@@ -138,8 +137,8 @@ export default function DishPage({ dish, returnLabel, onClose }: Props) {
                 ))}
               </h1>
               <div className="dish-details">
-                <p className="pi mx-auto mt-3 max-w-md leading-relaxed text-stone-300 md:mx-0 md:text-lg">{dish.description}</p>
-                <div className="pi mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-6 md:justify-start">
+                <p className="pi mx-auto mt-3 max-w-md md:mt-6 leading-relaxed text-stone-300 md:mx-0 md:text-lg">{dish.description}</p>
+                <div className="pi mt-5 flex flex-wrap md:mt-9 items-center justify-center gap-3 sm:gap-6 md:justify-start">
                   <p className="d text-5xl text-yellow-300"><span className="pp">{dish.price}</span> DH</p>
                   <AddButton dish={dish} />
                 </div>
