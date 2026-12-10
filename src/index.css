@@ -2,6 +2,8 @@
 @tailwind components;
 
 body{font-family:Inter,system-ui,sans-serif;background:#100e0d;color:#f6f1ea}
+/* every scrollbar: thin and dark (the colour is inherited, the width is not) */
+*{scrollbar-width:thin}
 html{scrollbar-gutter:stable;color-scheme:dark;scrollbar-color:#6f6358 transparent}
 main,#infos{overflow-x:clip}
 .d{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;letter-spacing:.015em;line-height:.94}
@@ -102,7 +104,7 @@ a,button,summary{-webkit-tap-highlight-color:transparent}
 .gallery-controls{gap:.4rem}
 .gallery-controls button{width:44px;height:44px;border:1px solid #837974;border-radius:50%;display:grid;place-items:center}
 .gallery-controls button[aria-disabled=true]{opacity:.4}
-#hwrap{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--edge);overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#6f6358 transparent}
+#hwrap{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--edge);overscroll-behavior-x:contain;}
 #htrack{position:relative;display:flex;gap:1.4rem;width:max-content;padding:5px max(1.25rem,calc((100vw - 78rem)/2)) .75rem}
 .hcard{width:clamp(21rem,35vw,32rem);scroll-snap-align:start}
 .sig{transition:transform 160ms var(--ease-out)}
@@ -227,7 +229,6 @@ html:has(.cart[open]){overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.cart::backdrop{transition:none}} /* the rule below the utilities does not reach ::backdrop */
 
-.cart ul{scrollbar-width:thin}
 /* .cart-bar appears with the first dish added */
 .cart-bar{transition:translate 250ms var(--ease-out),opacity 250ms ease,scale 160ms var(--ease-out)}
 @starting-style{.cart-bar{translate:0 150%;opacity:0}}
