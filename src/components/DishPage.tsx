@@ -93,14 +93,18 @@ export default function DishPage({ dish, returnLabel, onClose }: Props) {
   const index = DISHES.indexOf(dish)
   const prev = DISHES[(index - 1 + DISHES.length) % DISHES.length]
   const next = DISHES[(index + 1) % DISHES.length]
-  const also = DISHES.filter((d) => d !== dish && (d.category === dish.category || d.category === 'Signature')).slice(0, 3)
+  const photo = (d: Dish) => d.image ?? d.slug
+  // same category first, then the signatures; never the same photo twice
+  const others = DISHES.filter((d) => photo(d) !== photo(dish))
+  const also = [...others.filter((d) => d.category === dish.category), ...others.filter((d) => d.category === 'Signature' && dish.category !== 'Signature')].slice(0, 3)
   const order = whatsapp(`Bonjour Döner Time, je voudrais commander : 1 × ${dish.name} (${dish.price} DH)`)
   const facts = [
     ['Piquant', SPICE[dish.spice]],
     ['Sauce conseillée', dish.sauce],
     ['Énergie', dish.kcal],
     ['Préparation', dish.time],
-  ]
+  ].filter(([, value]) => value !== '—')
+  const allergens = dish.ingredients.includes('Sauce au choix') ? [...dish.allergens, 'Selon la sauce'] : dish.allergens
 
   return (
     <dialog ref={box} className="dish-page" aria-labelledby="dish-name" onKeyDown={keepFocus} onCancel={e => { e.preventDefault(); leave() }}
@@ -149,7 +153,7 @@ export default function DishPage({ dish, returnLabel, onClose }: Props) {
         <div className="dish-band">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-2 md:gap-16 md:py-16">
             <div>
-              <h2 className="pb d text-4xl md:text-5xl">Ce qu'il y a dedans</h2>
+              <h2 className="pb d text-4xl md:text-5xl">{dish.slug === 'boisson' ? 'Au choix' : "Ce qu'il y a dedans"}</h2>
               <ul className="dish-rows mt-5">
                 {dish.ingredients.map((ingredient) => (
                   <li key={ingredient} className="pl d text-2xl md:text-3xl">{ingredient}</li>
@@ -168,9 +172,7 @@ export default function DishPage({ dish, returnLabel, onClose }: Props) {
                 <div className="pb">
                   <dt>Allergènes</dt>
                   <dd className="flex flex-wrap justify-end gap-2 font-bold">
-                    {dish.allergens.length
-                      ? dish.allergens.map((a) => <span key={a} className="rounded-full bg-yellow-400 px-3 py-1 text-sm text-black">{a}</span>)
-                      : 'Aucun allergène majeur'}
+                    {allergens.map((a) => <span key={a} className="rounded-full bg-yellow-400 px-3 py-1 text-sm text-black">{a}</span>)}
                   </dd>
                 </div>
               </dl>
@@ -182,18 +184,20 @@ export default function DishPage({ dish, returnLabel, onClose }: Props) {
           <h2 className="d text-4xl md:text-5xl">Vous aimerez aussi</h2>
           <div className="grid sm:grid-cols-3 gap-4 mt-5">
             {also.map((d) => (
-              <a key={d.slug} href={`#plat-${d.slug}`} data-cursor="Voir le plat" data-spot onMouseMove={tilt} onMouseLeave={untilt} className="pa related-card">
-                <Pic dish={d} className="w-full aspect-[4/3] rounded-xl" />
-                <p className="d text-3xl mt-3">{d.name}</p>
-                <p className="text-yellow-300 font-bold">{d.price} DH</p>
+              <a key={d.slug} href={`#plat-${d.slug}`} data-cursor="Voir le plat" data-spot onMouseMove={tilt} onMouseLeave={untilt} className="pa related-card max-sm:flex max-sm:items-center max-sm:gap-4">
+                <Pic dish={d} className="w-28 shrink-0 sm:w-full aspect-[4/3] rounded-xl" />
+                <div>
+                  <p className="d text-3xl sm:mt-3">{d.name}</p>
+                  <p className="text-yellow-300 font-bold">{d.price} DH</p>
+                </div>
               </a>
             ))}
           </div>
         </div>
-        <div className="border-t border-white/10 max-w-6xl mx-auto px-4 py-8 pb-10 flex justify-between gap-4 text-sm">
+        <div className="max-w-6xl mx-auto px-4 pb-10"><div className="border-t border-white/10 pt-8 flex justify-between gap-4 text-sm">
           <a href={`#plat-${prev.slug}`} className="link"><Arrow back />{prev.name}</a>
           <a href={`#plat-${next.slug}`} className="link text-right">{next.name}<Arrow /></a>
-        </div>
+        </div></div>
       </div>
     </dialog>
   )
